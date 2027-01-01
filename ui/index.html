@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="/sgi.css" />
+    <link rel="stylesheet" href="style.css" />
+    <title>Steam Library Watch</title>
+  </head>
+  <body>
+    <main class="sgi-page dw-page">
+      <header class="dw-header">
+        <div class="dw-brand-lockup">
+          <div class="dw-brand-mark" aria-hidden="true"><span>SL</span><i></i></div>
+          <div class="dw-header-copy">
+            <div class="dw-eyebrow">STEAM GAME IDLER <span class="dw-eyebrow-dot">/</span> PLUGIN</div>
+            <h1 class="sgi-title">Steam Library Watch</h1>
+            <p class="dw-subtitle">Your Steam library, DLC ownership and game prices in one place.</p>
+          </div>
+        </div>
+        <div class="dw-header-actions">
+          <span class="dw-workspace-tag"><i></i> YOUR LIBRARY</span>
+          <button class="sgi-button dw-refresh" id="scan-button"><span aria-hidden="true">⌕</span> Scan library</button>
+        </div>
+      </header>
+
+      <nav class="dw-tabs" aria-label="Steam Library Watch sections">
+        <button class="dw-tab active" data-tab="overview"><span class="dw-tab-symbol" aria-hidden="true">⌂</span> Overview</button>
+        <button class="dw-tab" data-tab="library"><span class="dw-tab-symbol" aria-hidden="true">▦</span> Game library <span id="library-game-count" class="dw-tab-count">0</span></button>
+        <button class="dw-tab" data-tab="watchlist"><span class="dw-tab-symbol" aria-hidden="true">↗</span> Watchlist <span id="watch-count" class="dw-tab-count">0</span></button>
+        <button class="dw-tab" data-tab="settings"><span class="dw-tab-symbol" aria-hidden="true">⚙</span> Settings</button>
+      </nav>
+
+      <section id="overview-panel" class="dw-panel">
+        <div class="dw-welcome-hero">
+          <div class="dw-welcome-copy">
+            <span class="dw-eyebrow">YOUR STEAM COLLECTION</span>
+            <h2>Your Steam library,<br /><em>all in one place.</em></h2>
+            <p>Check DLC ownership, follow current prices, and see recent price changes across your games.</p>
+            <div class="dw-welcome-actions">
+              <button class="dw-action primary" data-go="library">Explore game library <span aria-hidden="true">↗</span></button>
+              <button class="dw-quiet-link" data-go="watchlist">Open watchlist <span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+          <div class="dw-welcome-art" aria-hidden="true">
+            <div class="dw-art-orbit dw-art-orbit-one"></div>
+            <div class="dw-art-orbit dw-art-orbit-two"></div>
+            <div class="dw-art-core"><span class="dw-art-core-mark">SL</span><span class="dw-art-core-caption">LIBRARY<br />TRACKING</span></div>
+            <div class="dw-art-chip dw-art-chip-top"><i></i> OWNERSHIP</div>
+            <div class="dw-art-chip dw-art-chip-bottom"><b>↘</b> PRICE HISTORY</div>
+          </div>
+        </div>
+
+        <div class="dw-overview-section-label"><span>LIBRARY OVERVIEW</span><span>LIVE FROM YOUR SAVED SCAN</span></div>
+        <div class="dw-stats">
+          <article class="dw-stat dw-stat-games"><div class="dw-stat-top"><span>Games scanned</span><i aria-hidden="true">▦</i></div><strong id="stat-games">—</strong><small>In your scanned library</small></article>
+          <article class="dw-stat dw-stat-dlc"><div class="dw-stat-top"><span>DLC discovered</span><i aria-hidden="true">＋</i></div><strong id="stat-dlc">—</strong><small>Catalogue entries found</small></article>
+          <article class="dw-stat dw-stat-missing"><div class="dw-stat-top"><span>Confirmed not owned</span><i aria-hidden="true">◇</i></div><strong id="stat-missing">—</strong><small>Confirmed by Steam only</small></article>
+          <article class="dw-stat dw-stat-free"><div class="dw-stat-top"><span>Free DLC</span><i aria-hidden="true">✳</i></div><strong id="stat-free">—</strong><small>Currently marked free</small></article>
+        </div>
+        <div class="dw-overview-strip">
+          <div class="dw-overview-status-icon" aria-hidden="true">✓</div>
+          <div class="dw-overview-status-copy"><span class="dw-eyebrow">LIBRARY STATUS</span><strong id="overview-status">Ready to scan</strong><p id="scan-meta">Not scanned yet</p></div>
+          <button class="dw-action primary" data-go="library">Open game library <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="dw-section-heading dw-recent-heading">
+          <div><span class="dw-eyebrow">LATEST ACTIVITY</span><h2>Recently discovered</h2><p>Your latest DLC catalogue results.</p></div>
+          <button class="dw-text-button" data-go="library">View all games <span aria-hidden="true">→</span></button>
+        </div>
+        <div id="recent-list" class="dw-list"></div>
+        <div id="empty-overview" class="dw-empty">
+          <div class="dw-empty-icon">⌕</div>
+          <h3>Your DLC library starts here</h3>
+          <p>Scan your Steam library to discover DLC, check what is owned, and track prices.</p>
+          <button class="sgi-button" id="empty-scan">Scan my library</button>
+        </div>
+      </section>
+
+      <section id="library-panel" class="dw-panel" hidden>
+        <div class="dw-section-heading dw-library-heading">
+          <div><h2>Your games</h2><p>Open a game to see each DLC and its confirmed ownership status.</p></div>
+          <span class="dw-result-count" id="library-count">0 games</span>
+        </div>
+        <div class="dw-toolbar">
+          <input id="search-dlc" class="dw-search" type="search" placeholder="Search games or DLC..." />
+          <select id="dlc-filter" class="dw-select" aria-label="Filter DLC">
+            <option value="all">All DLC</option>
+            <option value="missing">Not owned (confirmed)</option>
+            <option value="owned">Owned</option>
+            <option value="free">Free DLC</option>
+            <option value="priced">Price available</option>
+            <option value="unpriced">Price unavailable</option>
+          </select>
+        </div>
+        <div class="dw-library-summary" id="library-summary"></div>
+        <p class="dw-ownership-note">Only DLC ownership results explicitly confirmed by Steam are labelled Owned or Not owned. If Steam cannot confirm either result, no ownership label is shown.</p>
+        <div class="dw-library-actions"><button class="dw-text-button" id="refresh-games">Refresh games</button><button class="dw-text-button" id="refresh-ownership">Refresh ownership</button><span id="library-load-status" role="status">Loading your Steam library…</span></div>
+        <div id="library-list" class="dw-game-list"></div>
+        <div id="empty-library" class="dw-empty compact" hidden><h3>No game catalogue yet</h3><p>Scan your library to load your games and their DLC.</p><button class="sgi-button" id="library-scan">Scan library</button></div>
+      </section>
+
+      <section id="watchlist-panel" class="dw-panel" hidden>
+        <div class="dw-tracker-heading">
+          <div>
+            <div class="dw-eyebrow">STEAM PRICES</div>
+            <h2>Watchlist</h2>
+            <p>Follow game and DLC prices, view recorded history, and spot price drops.</p>
+          </div>
+          <button id="refresh-prices" class="sgi-button dw-price-refresh">Check prices</button>
+        </div>
+
+        <div class="dw-price-hero">
+          <div class="dw-price-hero-main">
+            <span class="dw-price-hero-kicker">YOUR WATCHLIST</span>
+            <strong id="tracker-total">0 items</strong>
+            <span id="price-region-label" class="dw-price-region">Detecting Steam Store region…</span>
+          </div>
+          <div class="dw-price-hero-side">
+            <span>Next automatic check</span>
+            <strong id="tracker-next-check">Every 4 hours</strong>
+            <span id="tracker-last-check">No price check yet</span>
+          </div>
+        </div>
+
+        <div class="dw-tracker-metrics">
+          <article class="dw-tracker-metric"><span>Tracked games</span><strong id="tracker-games">0</strong></article>
+          <article class="dw-tracker-metric"><span>Tracked DLC</span><strong id="tracker-dlc">0</strong></article>
+          <article class="dw-tracker-metric"><span>On sale now</span><strong id="tracker-deals">0</strong></article>
+          <article class="dw-tracker-metric"><span>Items with history</span><strong id="tracker-history-count">0</strong></article>
+        </div>
+
+        <details class="dw-import-panel" id="tracker-import-panel">
+          <summary>
+            <span><strong>Add items to your watchlist</strong><small>Bring in games from your library or wishlist, or add an AppID.</small></span>
+            <span class="dw-import-chevron">⌄</span>
+          </summary>
+          <div class="dw-tracker-imports">
+            <div class="dw-tracker-source"><div class="dw-source-icon">▤</div><strong>Steam library</strong><p>Import games returned by SGI. Family-shared games may be included.</p><button id="import-library-games" class="dw-action primary">Import library</button></div>
+            <div class="dw-tracker-source"><div class="dw-source-icon">♡</div><strong>Steam wishlist</strong><p>Import games from the signed-in Steam account's wishlist.</p><button id="import-wishlist-games" class="dw-action primary">Import wishlist</button></div>
+            <div class="dw-tracker-source"><div class="dw-source-icon">＋</div><strong>Add with AppID</strong><p>Paste a Steam game or DLC AppID from its Store URL.</p><div class="dw-manual-add"><input id="manual-appid" class="dw-search" inputmode="numeric" pattern="[0-9]*" placeholder="Steam AppID" /><button id="add-manual-appid" class="dw-action primary">Add</button></div></div>
+          </div>
+        </details>
+
+        <div class="dw-tracker-toolbar">
+          <input id="tracker-search" class="dw-search" type="search" placeholder="Search tracked games or DLC…" />
+          <select id="tracker-type-filter" class="dw-select" aria-label="Filter tracked item type">
+            <option value="all">All items</option>
+            <option value="game">Games</option>
+            <option value="dlc">DLC</option>
+          </select>
+          <select id="tracker-source-filter" class="dw-select" aria-label="Filter tracked item source">
+            <option value="all">All sources</option>
+            <option value="library">SGI library</option>
+            <option value="wishlist">Steam wishlist</option>
+            <option value="manual">Manually added</option>
+            <option value="dlc-checker">DLC library</option>
+          </select>
+          <select id="tracker-sort" class="dw-select" aria-label="Sort tracked items">
+            <option value="recent">Recently checked</option>
+            <option value="name">Name A–Z</option>
+            <option value="price-low">Price: low to high</option>
+            <option value="discount">Biggest discount</option>
+            <option value="lowest">Lowest recorded</option>
+          </select>
+        </div>
+        <div class="dw-tracker-list-heading"><span id="tracker-summary">0 tracked items</span><span id="tracker-visible-count">0 shown</span></div>
+        <div class="dw-price-card-list" id="watchlist-list"></div>
+        <div id="empty-watchlist" class="dw-empty compact"><h3>Nothing tracked yet</h3><p>Import games from your Steam library or wishlist, add a Steam AppID, or use Watch price on any DLC in the game library.</p><button class="dw-text-button" data-go="library">Browse DLC</button></div>
+        <div id="tracker-no-results" class="dw-empty compact" hidden><h3>No matching items</h3><p>Try a different search or change the filters above.</p></div>
+        <div class="dw-footnote" id="price-meta">Current prices come from Steam Store. Recent archive history imports automatically when available; local records build as prices are checked.</div>
+      </section>
+
+      <section id="settings-panel" class="dw-panel" hidden>
+        <div class="dw-section-heading"><div><h2>Settings</h2><p>Control scanning, regional prices, and notifications.</p></div></div>
+        <div class="dw-settings-card">
+          <label class="dw-label" for="scan-mode">Scanning mode</label>
+          <select id="scan-mode" class="dw-select full">
+            <option value="automatic">Automatic — scan my whole library</option>
+            <option value="manual">Manual — scan selected games only</option>
+          </select>
+          <p class="dw-help">Automatic mode checks all visible games in your Steam library. Manual mode checks only the games you select below.</p>
+          <div id="manual-picker-wrap" hidden>
+            <label class="dw-label" for="game-picker">Choose games to monitor</label>
+            <input id="game-search" class="dw-search full" type="search" placeholder="Find a game..." />
+            <div id="game-picker" class="dw-game-picker"></div>
+            <div class="dw-picker-footer"><span id="selected-count">0 selected</span><button id="select-all" class="dw-text-button">Select all visible</button></div>
+          </div>
+          <div class="dw-divider"></div>
+          <label class="dw-label" for="region-mode">Regional pricing</label>
+          <select id="region-mode" class="dw-select full">
+            <option value="auto">Automatic — use my signed-in Steam Store region</option>
+            <option value="manual">Manual fallback — choose a region</option>
+          </select>
+          <div id="manual-region-wrap" hidden>
+            <label class="dw-label" for="country-code">Fallback country</label>
+            <select id="country-code" class="dw-select full">
+              <option value="IN">India (IN)</option>
+              <option value="US">United States (US)</option>
+              <option value="GB">United Kingdom (GB)</option>
+              <option value="DE">Germany (DE)</option>
+              <option value="FR">France (FR)</option>
+              <option value="CA">Canada (CA)</option>
+              <option value="AU">Australia (AU)</option>
+              <option value="NZ">New Zealand (NZ)</option>
+              <option value="JP">Japan (JP)</option>
+              <option value="KR">South Korea (KR)</option>
+              <option value="BR">Brazil (BR)</option>
+              <option value="MX">Mexico (MX)</option>
+              <option value="AR">Argentina (AR)</option>
+              <option value="TR">Türkiye (TR)</option>
+              <option value="PL">Poland (PL)</option>
+              <option value="SE">Sweden (SE)</option>
+              <option value="NO">Norway (NO)</option>
+              <option value="DK">Denmark (DK)</option>
+              <option value="CH">Switzerland (CH)</option>
+              <option value="SG">Singapore (SG)</option>
+              <option value="HK">Hong Kong (HK)</option>
+              <option value="TW">Taiwan (TW)</option>
+              <option value="TH">Thailand (TH)</option>
+              <option value="ID">Indonesia (ID)</option>
+              <option value="MY">Malaysia (MY)</option>
+              <option value="PH">Philippines (PH)</option>
+              <option value="AE">United Arab Emirates (AE)</option>
+              <option value="ZA">South Africa (ZA)</option>
+              <option value="AM">Armenia (AM)</option><option value="AZ">Azerbaijan (AZ)</option><option value="BY">Belarus (BY)</option><option value="GE">Georgia (GE)</option><option value="KG">Kyrgyzstan (KG)</option><option value="MD">Moldova (MD)</option><option value="TJ">Tajikistan (TJ)</option><option value="TM">Turkmenistan (TM)</option><option value="UZ">Uzbekistan (UZ)</option>
+              <option value="BZ">Belize (BZ)</option><option value="SV">El Salvador (SV)</option><option value="GT">Guatemala (GT)</option><option value="HN">Honduras (HN)</option><option value="NI">Nicaragua (NI)</option><option value="PA">Panama (PA)</option><option value="BO">Bolivia (BO)</option><option value="EC">Ecuador (EC)</option><option value="GY">Guyana (GY)</option><option value="PY">Paraguay (PY)</option><option value="SR">Suriname (SR)</option><option value="VE">Venezuela (VE)</option>
+              <option value="BH">Bahrain (BH)</option><option value="EG">Egypt (EG)</option><option value="IQ">Iraq (IQ)</option><option value="JO">Jordan (JO)</option><option value="LB">Lebanon (LB)</option><option value="OM">Oman (OM)</option><option value="PS">Palestine (PS)</option><option value="YE">Yemen (YE)</option><option value="DZ">Algeria (DZ)</option><option value="LY">Libya (LY)</option><option value="MA">Morocco (MA)</option><option value="TN">Tunisia (TN)</option><option value="SD">Sudan (SD)</option>
+              <option value="BD">Bangladesh (BD)</option><option value="BT">Bhutan (BT)</option><option value="NP">Nepal (NP)</option><option value="PK">Pakistan (PK)</option><option value="LK">Sri Lanka (LK)</option>
+            </select>
+          </div>
+          <div class="dw-region-status"><span id="steam-region-status">Checking Steam Store region…</span><button id="refresh-region" class="dw-text-button" type="button">Detect again</button></div>
+          <p class="dw-help">Automatic mode reads the country from your signed-in Steam Store page, then requests prices in that region. Manual mode is only a fallback and does not change your Steam account region.</p>
+          <div class="dw-divider"></div>
+          <label class="dw-label" for="price-refresh-hours">Automatic price checks</label>
+          <select id="price-refresh-hours" class="dw-select full">
+            <option value="0">Off — manual checks only</option>
+            <option value="1">Every 1 hour</option>
+            <option value="2">Every 2 hours</option>
+            <option value="4">Every 4 hours</option>
+            <option value="6">Every 6 hours</option>
+            <option value="8">Every 8 hours</option>
+            <option value="12">Every 12 hours</option>
+            <option value="24">Every 24 hours</option>
+          </select>
+          <p class="dw-help">Checks run in the plugin background while you're signed in to Steam Game Idler, even when SGI is minimized. Steam may still rate-limit requests during large checks.</p>
+          <div class="dw-divider"></div>
+          <div class="dw-history-info">
+            <strong>Price history</strong>
+            <p>Recent archive records are checked automatically for items in your watchlist. No account or API setup is needed. Archive coverage varies by AppID and region; local Steam snapshots continue alongside it.</p>
+          </div>
+          <div class="dw-divider"></div>
+          <label class="dw-label" for="discord-webhook">Discord notifications</label>
+          <label class="dw-toggle"><input id="discord-enabled" type="checkbox" /> Enable Discord notifications</label>
+          <input id="discord-webhook" class="dw-search full" type="password" autocomplete="off" placeholder="https://discord.com/api/webhooks/..." />
+          <p class="dw-help">Create a webhook in your Discord channel's Integrations settings. The webhook URL is stored locally and is used only for Steam game and DLC price-drop alerts.</p>
+          <div class="dw-settings-actions"><button id="test-discord" class="dw-action">Send test</button><button id="save-settings" class="sgi-button">Save settings</button></div>
+        </div>
+        <div class="dw-note"><strong>About Steam data</strong><p>Current prices are sourced only from Steam Store. Recent Open-SteamDB archive records are imported automatically for tracked items when the service has data, but coverage is incomplete. Local history is built from price checks and remains separate by Steam country and currency. DLC ownership is only labelled when Steam provides a definite result.</p></div>
+      </section>
+
+      <div id="scan-progress" class="dw-scan-progress" hidden role="status" aria-live="polite"><div class="dw-scan-progress-top"><strong id="scan-progress-title">Scanning your library…</strong><span id="scan-elapsed">0:00</span></div><div class="dw-progress-track"><span></span></div><p id="scan-progress-detail">Steam requests are being checked in a paced queue. Large libraries can take a while.</p><button id="cancel-scan" class="dw-text-button" type="button">Cancel scan</button></div>
+      <div id="toast" class="dw-toast" role="status" aria-live="polite"></div>
+    </main>
+    <script type="module" src="page.js"></script>
+  </body>
+</html>
