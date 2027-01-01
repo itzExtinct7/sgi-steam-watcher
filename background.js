@@ -1091,10 +1091,13 @@ function validDiscordWebhook(value) {
 async function sendDiscord(message) {
   const state = await getState()
   if (!state.discordEnabled || !validDiscordWebhook(state.discordWebhook)) return false
+  const payload = typeof message === 'string'
+    ? { content: message.slice(0, 1900) }
+    : message
   const response = await sgi.fetch(state.discordWebhook, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ content: message.slice(0, 1900) }),
+    body: JSON.stringify(payload),
     timeoutMs: 15000,
   })
   if (!response.ok) throw new Error(`Discord webhook returned ${response.status}`)
@@ -1885,11 +1888,33 @@ async function performWatchlistPriceUpdate({ notifyOnDrop = true } = {}) {
       if (dropped) {
         drops++
         if (notifyOnDrop && entry.alerts !== false) {
-          const from = entry.currentPrice?.formatted || 'the previous price'
-          const to = price.formatted || (price.free ? 'Free' : 'a lower price')
-          const alert = `${entry.name || `Steam App ${appId}`}: ${from} → ${to}`
+          const itemName = entry.name || `Steam App ${appId}`
+          const from = entry.currentPrice?.formatted || 'Previous price unavailable'
+          const to = price.formatted || (price.free ? 'Free' : 'New price unavailable')
+          const discountPercent = previousCents > 0 && price.cents !== null
+            ? Math.max(0, Math.round((1 - price.cents / previousCents) * 100))
+            : null
+          const storeUrl = `https://store.steampowered.com/app/${appId}/`
+          const itemTypeLabel = trackedItemType(entry) === 'game' ? 'Game' : 'DLC'
+          const alert = `${itemName}: ${from} → ${to}`
           await sgi.notify('Steam price drop', alert)
-          await sendDiscord(`**Steam price drop**\n${alert}`).catch(error => console.warn('Steam Library Watch Discord notification failed:', error.message))
+          await sendDiscord({
+            embeds: [{
+              title: 'Price drop detected',
+              url: storeUrl,
+              description: `**[${itemName}](${storeUrl})** is now cheaper on the Steam Store.`,
+              color: 0x75C995,
+              fields: [
+                { name: 'Previous price', value: `~~${from}~~`, inline: true },
+                { name: 'Current price', value: `**${to}**`, inline: true },
+                ...(discountPercent !== null ? [{ name: 'Price drop', value: `**${discountPercent}%**`, inline: true }] : []),
+                { name: 'Type', value: itemTypeLabel, inline: true },
+                { name: 'Region', value: String(countryCode), inline: true },
+              ],
+              footer: { text: 'Steam Library Watch • Price alert' },
+              timestamp: new Date(now).toISOString(),
+            }],
+          }).catch(error => console.warn('Steam Library Watch Discord notification failed:', error.message))
         }
       }
       const updatedName = appData?.name || item?.name || item?.basic_info?.name || entry.name
