@@ -1,0 +1,29 @@
+{
+  "id": "dlc-watcher",
+  "name": "Steam Library Watch",
+  "version": "1.16.0",
+  "author": "Mr Extinct Codes",
+  "description": "Review your Steam library, verify DLC ownership, and follow regional game and DLC prices with automatic archived price history.",
+  "icon": {
+    "tabler": "device-gamepad-2",
+    "color": "#2878c8"
+  },
+  "background": "background.js",
+  "pages": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "file": "ui/index.html"
+    }
+  ],
+  "minAppVersion": "6.7.1",
+  "permissions": [
+    "steam:Player",
+    "steam:StoreBrowse",
+    "steam-web-read",
+    "notifications",
+    "net:discord.com",
+    "steam-messages",
+    "net:osbd-proxy.vercel.app"
+  ]
+}
