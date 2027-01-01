@@ -24,6 +24,5 @@ The plugin only exposes user preferences such as Steam region, scan mode, price-
 
 - Steam Game Idler 6.7.1 or newer
 - Plugin version: 1.16.0
-- Author: Mr Extinct Codes
+- Author: Vinster Dourado
 
-The internal plugin ID remains `dlc-watcher` so existing installations can upgrade without changing their saved plugin data.
